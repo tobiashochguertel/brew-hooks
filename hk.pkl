@@ -20,7 +20,7 @@ hooks {
         steps = (linters) {
             ["changelog"] = new Step {
                 glob = List("*")
-                fix = "git cliff -o CHANGELOG.md"
+                fix = "update-changelog"
                 stage = List("CHANGELOG.md")
             }
         }

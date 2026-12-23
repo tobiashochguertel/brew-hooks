@@ -1,8 +1,11 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
-
 ## [Unreleased]
+
+### Documentation
+
+- Regenerate changelog via update-changelog
 
 ### Features
 
