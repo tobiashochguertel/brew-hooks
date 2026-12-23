@@ -1,15 +1,6 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
-## [Unreleased]
-
-### Documentation
-
-- *(readme)* Explain PATH setup for interactive and non-interactive shells
-
-### Miscellaneous
-
-- Smoke-test the compiled shim against a stub brew on Linux
 ## [0.0.1] - 2026-12-23
 
 ### Bug Fixes
@@ -19,6 +10,7 @@ All notable changes to this project will be documented in this file.
 ### Documentation
 
 - Regenerate changelog via update-changelog
+- *(readme)* Explain PATH setup for interactive and non-interactive shells
 
 ### Features
 
@@ -33,3 +25,5 @@ All notable changes to this project will be documented in this file.
 
 - *(hk)* Use update-changelog command for the changelog step
 - Vendor changelog scripts into the repo
+- Smoke-test the compiled shim against a stub brew on Linux
+- *(release)* Name binaries brew-hooks-<os>-<arch>
