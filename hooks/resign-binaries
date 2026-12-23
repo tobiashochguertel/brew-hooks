@@ -1,0 +1,29 @@
+#!/bin/sh
+# brew-hooks stock hook: resign-binaries
+# Re-sign a managed list of binaries with a Developer ID after
+# install/upgrade so keychain ACLs (teamid: partition) survive updates.
+#
+# Install: copy to ~/.config/brew-hooks/post.d/ (runs after every command)
+#   or post-install.d/ + post-upgrade.d/ for tighter scope. chmod +x.
+#
+# List file: ~/.config/brew-hooks/resign.list — one absolute path per line,
+# # comments allowed. Identity via $BREW_HOOKS_SIGN_IDENTITY or the first
+# "Developer ID Application" identity in your keychain.
+
+LIST="${BREW_HOOKS_RESIGN_LIST:-$HOME/.config/brew-hooks/resign.list}"
+[ -f "$LIST" ] || exit 0
+
+IDENTITY="${BREW_HOOKS_SIGN_IDENTITY:-}"
+if [ -z "$IDENTITY" ]; then
+  IDENTITY=$(security find-identity -v -p codesigning 2>/dev/null |
+    sed -n 's/.*"\(Developer ID Application: [^"]*\)".*/\1/p' | head -1)
+fi
+[ -n "$IDENTITY" ] || { echo "resign-binaries: no signing identity" >&2; exit 0; }
+
+while IFS= read -r bin; do
+  case "$bin" in ''|\#*) continue ;; esac
+  [ -e "$bin" ] || continue
+  codesign --force --sign "$IDENTITY" "$bin" 2>/dev/null &&
+    echo "resign-binaries: signed $bin"
+done < "$LIST"
+exit 0
