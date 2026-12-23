@@ -1,0 +1,6 @@
+[tools]
+bun = "1.5.0"
+hk = "1.45.0"
+pkl = "0.31.1"
+git-cliff = "2.10.1"
+typos = "latest"

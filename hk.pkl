@@ -1,0 +1,34 @@
+amends "package://github.com/jdx/hk/releases/download/v1.45.0/hk@1.45.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v1.45.0/hk@1.45.0#/Builtins.pkl"
+
+local linters = new Mapping<String, Step> {
+    ["trailing-whitespace"] = Builtins.trailing_whitespace
+    ["markdown-lint"] = (Builtins.markdown_lint) {
+        fix = "markdownlint --fix {{files}}"
+    }
+    ["typos"] = Builtins.typos
+}
+
+hooks {
+    ["commit-msg"] {
+        steps { ["conventional-commit"] = Builtins.check_conventional_commit }
+    }
+    ["pre-commit"] {
+        fix = true
+        stash = "git"
+        stage = true
+        steps = (linters) {
+            ["changelog"] = new Step {
+                glob = List("*")
+                fix = "git cliff -o CHANGELOG.md"
+                stage = List("CHANGELOG.md")
+            }
+        }
+    }
+    ["pre-push"] {
+        steps {
+            ["typecheck"] = new Step { check = "bun check" }
+            ["test"] = new Step { check = "bun test" }
+        }
+    }
+}

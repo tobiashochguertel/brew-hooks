@@ -1,0 +1,95 @@
+name: Release
+
+on:
+  # Bump version from conventional commits, update CHANGELOG, tag and release.
+  workflow_dispatch:
+  # Or push a prepared tag directly.
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag || steps.bump.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Use pushed tag
+        id: tag
+        if: github.event_name == 'push'
+        run: echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+
+      - uses: taiki-e/install-action@git-cliff
+        if: github.event_name == 'workflow_dispatch'
+
+      - name: Bump version, update changelog, tag and push
+        id: bump
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          set -euo pipefail
+          VERSION="$(git cliff --bumped-version)"
+          git cliff --bump --unreleased --tag "v${VERSION}" -o CHANGELOG.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add CHANGELOG.md
+          git commit -m "chore(release): v${VERSION}"
+          git tag "v${VERSION}"
+          git push origin HEAD:main --follow-tags
+          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
+
+
+  build:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-14, target: bun-darwin-arm64 }
+          - { os: macos-13, target: bun-darwin-x64 }
+          - { os: ubuntu-latest, target: bun-linux-x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+      - run: bun install --frozen-lockfile
+      - run: bun check
+      - run: bun test
+      - name: Compile binary
+        run: bun build --compile --minify src/brew.ts --outfile brew-${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brew-${{ matrix.target }}
+          path: brew-${{ matrix.target }}
+
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: brew-*
+          merge-multiple: true
+      - name: Release notes for ${{ needs.prepare.outputs.tag }}
+        uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.toml
+          args: --latest --strip header
+        env:
+          OUTPUT: RELEASE_NOTES.md
+      - name: GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          body_path: RELEASE_NOTES.md
+          files: brew-*
