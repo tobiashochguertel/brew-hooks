@@ -1,6 +1,11 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [Unreleased]
+
+### Miscellaneous
+
+- Smoke-test the compiled shim against a stub brew on Linux
 ## [0.0.1] - 2026-12-23
 
 ### Bug Fixes

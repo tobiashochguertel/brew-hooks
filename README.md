@@ -59,7 +59,58 @@ cp dist/brew ~/.local/bin/brew        # ensure ~/.local/bin precedes /opt/homebr
 ```
 
 The only requirement: the directory you choose must precede
-`$(brew --prefix)/bin` in `PATH`.
+`$(brew --prefix)/bin` in `PATH` — **for every kind of shell**, not just
+interactive ones. Hooks should also fire when scripts, git hooks, editors
+or agents call `brew`; a `.zshrc`-only PATH entry misses all of those.
+
+### PATH setup per shell
+
+- **zsh** — put the shim dir in `~/.zshenv`, not only `~/.zshrc`. `.zshenv`
+  is the one file zsh sources for *every* invocation (interactive, login,
+  `zsh -c`, scripts, non-interactive SSH). If your rc files rebuild PATH
+  via a priority/`path_add` framework, give the shim dir a priority above
+  Homebrew's entry instead of hand-editing.
+
+  ```sh
+  # ~/.zshenv
+  export PATH="$HOME/.local/shims:$HOME/.local/bin:$PATH"
+  ```
+
+- **bash** — non-interactive bash sources the file named by `$BASH_ENV`.
+  Set `BASH_ENV` in your environment (e.g. from `~/.zshenv` so zsh-launched
+  bash inherits it) and put the same prepend in that file:
+
+  ```bash
+  export BASH_ENV="$HOME/.bashenv"   # in ~/.zshenv or ~/.bash_profile
+  # ~/.bashenv:
+  export PATH="$HOME/.local/shims:$HOME/.local/bin:$PATH"
+  ```
+
+  Interactive bash still needs it in `~/.bashrc` (or a shared file both
+  source) — `.bashenv` alone doesn't cover `bash -i`.
+
+- **fish** — `fish_add_path` writes the universal `fish_user_paths`
+  variable, which applies to all fish invocations:
+
+  ```fish
+  fish_add_path --prepend ~/.local/shims ~/.local/bin
+  ```
+
+- **GUI apps / launchd** (Spotlight-launched apps, cron, `launchd`
+  agents) — they don't read shell rc files at all. If you need hooks there
+  too, inject PATH via `launchctl setenv PATH "$HOME/.local/shims:…"` at
+  login — or accept that those contexts call the real brew directly.
+
+### Verify
+
+```bash
+zsh  -c 'command -v brew'   # → ~/.local/shims/brew (or wherever you put it)
+bash -c 'command -v brew'   # → same
+zsh -ic 'command -v brew'   # → same (interactive)
+```
+
+If any of these prints `/opt/homebrew/bin/brew`, that context bypasses the
+hooks.
 
 ## Stock hook: resign-binaries
 
