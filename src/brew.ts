@@ -29,11 +29,21 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { homedir } from "node:os";
 
-const SYSTEM_HOOKS = "/etc/brew-hooks";
-const USER_HOOKS = join(homedir(), ".config", "brew-hooks");
 const FALLBACK_BREWS = ["/opt/homebrew/bin/brew", "/usr/local/bin/brew"];
 
-function resolveBrew(): string {
+function systemHooks(): string {
+  return process.env.BREW_HOOKS_SYSTEM_DIR ?? "/etc/brew-hooks";
+}
+
+function userHooks(): string {
+  return process.env.BREW_HOOKS_USER_DIR ?? join(homedir(), ".config", "brew-hooks");
+}
+
+export function brewCmd(args: string[]): string {
+  return args.find((a) => !a.startsWith("-")) ?? "";
+}
+
+export function resolveBrew(): string {
   const self = safeRealpath(process.execPath);
   const candidates = [
     process.env.BREW_HOOKS_BREW,
@@ -57,7 +67,7 @@ function safeRealpath(p: string): string | null {
   }
 }
 
-function whichAll(name: string): string[] {
+export function whichAll(name: string): string[] {
   const out: string[] = [];
   for (const dir of (process.env.PATH ?? "").split(":")) {
     const p = join(dir, name);
@@ -69,16 +79,16 @@ function whichAll(name: string): string[] {
   return out;
 }
 
-function hookDirs(phase: "pre" | "post", cmd: string): string[] {
+export function hookDirs(phase: "pre" | "post", cmd: string): string[] {
   return [
-    join(SYSTEM_HOOKS, `${phase}-${cmd}.d`),
-    join(SYSTEM_HOOKS, `${phase}.d`),
-    join(USER_HOOKS, `${phase}-${cmd}.d`),
-    join(USER_HOOKS, `${phase}.d`),
+    join(systemHooks(), `${phase}-${cmd}.d`),
+    join(systemHooks(), `${phase}.d`),
+    join(userHooks(), `${phase}-${cmd}.d`),
+    join(userHooks(), `${phase}.d`),
   ];
 }
 
-function hooksIn(dir: string): string[] {
+export function hooksIn(dir: string): string[] {
   try {
     return readdirSync(dir)
       .map((f) => join(dir, f))
@@ -96,7 +106,7 @@ function hooksIn(dir: string): string[] {
   }
 }
 
-function runHooks(phase: "pre" | "post", cmd: string, args: string[], brew: string, exitCode?: number): number {
+export function runHooks(phase: "pre" | "post", cmd: string, args: string[], brew: string, exitCode?: number): number {
   const env = {
     ...process.env,
     BREW_HOOKS_CMD: cmd,
@@ -116,20 +126,21 @@ function runHooks(phase: "pre" | "post", cmd: string, args: string[], brew: stri
   return 0;
 }
 
-function main() {
-  const args = process.argv.slice(2);
-  const cmd = args.find((a) => !a.startsWith("-")) ?? "";
-
-  const brew = resolveBrew();
-
-  // Pass through trivial/meta commands untouched (no hooks): keeps
-  // `brew --prefix`, `brew --version`, completions etc. zero-cost.
-  const TRIVIAL = new Set([
+// Pass through trivial/meta commands untouched (no hooks): keeps
+// `brew --prefix`, `brew --version`, completions etc. zero-cost.
+export const TRIVIAL_COMMANDS = new Set([
     "", "--version", "-v", "--help", "-h", "help", "--prefix",
     "--repository", "--cellar", "--caskroom", "--cache", "env", "shellenv",
     "commands", "completions",
   ]);
-  if (TRIVIAL.has(cmd)) {
+
+function main() {
+  const args = process.argv.slice(2);
+  const cmd = brewCmd(args);
+
+  const brew = resolveBrew();
+
+  if (TRIVIAL_COMMANDS.has(cmd)) {
     const res = spawnSync(brew, args, { stdio: "inherit" });
     process.exit(res.status ?? 1);
   }
@@ -151,4 +162,6 @@ function main() {
   process.exit(code);
 }
 
-main();
+if (import.meta.main) {
+  main();
+}

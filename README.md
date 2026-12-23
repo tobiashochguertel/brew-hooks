@@ -1,5 +1,7 @@
 # brew-hooks
 
+<p align="center"><img src="assets/logo.svg" width="160" alt="brew-hooks logo"></p>
+
 A transparent `brew` wrapper that runs hook scripts around real Homebrew
 commands — the pre/post-hook mechanism Homebrew itself doesn't have
 ([declined upstream](https://github.com/Homebrew/brew/issues/2202); the
@@ -36,6 +38,8 @@ completions, etc.) pass straight through with no hook scanning.
 - Only executable regular files run, sorted by name (use `NN-` prefixes).
 - A failing **pre** hook aborts the brew call with the hook's exit code.
 - `post-<cmd>.d` runs only on exit 0; `post.d` runs regardless.
+- `BREW_HOOKS_SYSTEM_DIR` / `BREW_HOOKS_USER_DIR` override the hook root
+  directories (useful for testing, or when `/etc` isn't writable).
 
 ## Hook environment
 
@@ -90,8 +94,9 @@ overrides the list path.
 
 ```bash
 bun install
-bun check src/brew.ts
-bun build --compile --minify src/brew.ts --outfile dist/brew
+bun run typecheck   # bun check
+bun test            # bun:test unit tests (src/brew.test.ts)
+bun run build       # bun build --compile --minify → dist/brew
 ```
 
 ## License

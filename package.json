@@ -4,7 +4,9 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "typecheck": "bun check"
+    "test": "bun test",
+    "typecheck": "bun check",
+    "build": "bun build --compile --minify src/brew.ts --outfile dist/brew"
   },
   "devDependencies": {
     "@types/bun": "latest"
