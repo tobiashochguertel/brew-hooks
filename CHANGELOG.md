@@ -1,7 +1,7 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
-## [Unreleased]
+## [0.0.1] - 2026-12-23
 
 ### Documentation
 
@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
 ### Features
 
 - Hk hooks, git-cliff changelog, CI and release workflows, new hanging-mug logo
+- *(ci)* Mark pre-1.0 and suffixed tags as GitHub prereleases
 
 ### Logo
 
