@@ -1,6 +1,7 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+
 ## [Unreleased]
 
 ### Documentation
@@ -14,3 +15,7 @@ All notable changes to this project will be documented in this file.
 ### Logo
 
 - Mug hanging on a hook descending from above
+
+### Miscellaneous
+
+- *(hk)* Use update-changelog command for the changelog step
