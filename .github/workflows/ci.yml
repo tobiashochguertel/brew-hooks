@@ -16,3 +16,25 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun check
       - run: bun test
+      - name: End-to-end smoke test with a stub brew
+        run: |
+          bun build --compile --outfile brew-shim src/brew.ts
+
+          mkdir -p stub-hooks/post-upgrade.d
+          cat > stub-brew <<'EOF'
+          #!/usr/bin/env bash
+          echo "stub-brew $*"
+          EOF
+          cat > stub-hooks/post-upgrade.d/10-marker <<'EOF'
+          #!/usr/bin/env bash
+          echo "post-upgrade hook ran: $BREW_HOOKS_ARGS (exit=$BREW_HOOKS_EXIT_CODE)" >> hook.log
+          EOF
+          chmod +x stub-brew stub-hooks/post-upgrade.d/10-marker
+
+          # trivial command bypasses hooks but still passes through
+          BREW_HOOKS_BREW=./stub-brew ./brew-shim --version | grep -q "stub-brew --version"
+          [[ ! -f hook.log ]]
+
+          # real command runs post hooks after successful brew call
+          BREW_HOOKS_BREW=./stub-brew BREW_HOOKS_USER_DIR=./stub-hooks ./brew-shim upgrade git | grep -q "stub-brew upgrade git"
+          grep -q "post-upgrade hook ran: upgrade git (exit=0)" hook.log

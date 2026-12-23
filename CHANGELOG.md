@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 ## [0.0.1] - 2026-12-23
 
+### Bug Fixes
+
+- *(ci)* Use supported macos runner labels (macos-latest, macos-15-intel)
+
 ### Documentation
 
 - Regenerate changelog via update-changelog
