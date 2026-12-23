@@ -91,5 +91,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.prepare.outputs.tag }}
+          # pre-1.0 and suffixed tags (v1.0.0-rc.1) publish as prereleases
+          prerelease: ${{ startsWith(needs.prepare.outputs.tag, 'v0.') || contains(needs.prepare.outputs.tag, '-') }}
           body_path: RELEASE_NOTES.md
           files: brew-*

@@ -1,7 +1,6 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
-
 ## [Unreleased]
 
 ### Documentation
@@ -19,3 +18,4 @@ All notable changes to this project will be documented in this file.
 ### Miscellaneous
 
 - *(hk)* Use update-changelog command for the changelog step
+- Vendor changelog scripts into the repo
