@@ -50,9 +50,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, target: bun-darwin-arm64 }
-          - { os: macos-15-intel, target: bun-darwin-x64 }
-          - { os: ubuntu-latest, target: bun-linux-x64 }
+          - { os: macos-latest, target: darwin-arm64 }
+          - { os: macos-15-intel, target: darwin-x64 }
+          - { os: ubuntu-latest, target: linux-x64 }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -63,11 +63,11 @@ jobs:
       - run: bun check
       - run: bun test
       - name: Compile binary
-        run: bun build --compile --minify src/brew.ts --outfile brew-${{ matrix.target }}
+        run: bun build --compile --minify src/brew.ts --outfile brew-hooks-${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
-          name: brew-${{ matrix.target }}
-          path: brew-${{ matrix.target }}
+          name: brew-hooks-${{ matrix.target }}
+          path: brew-hooks-${{ matrix.target }}
 
   publish:
     needs: [prepare, build]

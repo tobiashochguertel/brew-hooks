@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
+### Documentation
+
+- *(readme)* Explain PATH setup for interactive and non-interactive shells
+
 ### Miscellaneous
 
 - Smoke-test the compiled shim against a stub brew on Linux
